@@ -27,12 +27,12 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest. No server code, databa
 
 ## Checklist
 
-- [ ] 1. Project setup, builds and runs
+- [x] 1. Project setup, builds and runs
 - [x] 2. Rules, letters and calendar logic, with tests
 - [x] 3. Saving on the device, with tests for damaged data
-- [ ] 4. Home, form, case and details screens
-- [ ] 5. Every main feature tested in a real browser, phone size
-- [ ] 6. README
+- [x] 4. Home, form, case and details screens
+- [x] 5. Every main feature tested in a real browser, phone size
+- [x] 6. README
 - [ ] 7. Deployed to Vercel and checked live
 
 ## Rules used, and where they come from
@@ -49,6 +49,8 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest. No server code, databa
 - Reminders use the phone's calendar, because a website without a server cannot send its own.
 - Letters come from fixed templates, not AI, so facts are never invented.
 - Airtime and data refunds are left out: the 2026 CBN and NCC rules found were a draft.
+- The account number belongs to each case, not to the profile, because many people use more than one bank.
+- Design: one panel says what to do now. Yellow means tell the bank, blue means wait, red means go to the CBN, green means paid. The two-week calendar with crossed-off days is the one bold element; everything else stays plain.
 - The user sends every letter. The app never sends anything.
 
 ## Needs Temi

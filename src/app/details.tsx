@@ -33,12 +33,12 @@ export function Details({ data, now }: { data: Data; now: string }) {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* The key refills the form after a backup changes the saved details. */}
-      <form key={JSON.stringify(p)} onSubmit={submit} className="space-y-5">
+      <form key={JSON.stringify(p)} onSubmit={submit} className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Your details</h1>
-          <p className="mt-1 text-soft">These go into your letters. The CBN asks for all of them. They stay on this device.</p>
+          <h1 className="display text-4xl">Your details</h1>
+          <p className="mt-3">These go into your letters. The CBN asks for all of them. They stay on this device.</p>
         </div>
         <Field name="name" label="Full name" autoComplete="name" maxLength={200} defaultValue={p.name} />
         <Field name="phone" label="Phone number" type="tel" autoComplete="tel" maxLength={50} defaultValue={p.phone} />
@@ -46,23 +46,23 @@ export function Details({ data, now }: { data: Data; now: string }) {
         <Field name="address" label="Home address" autoComplete="street-address" maxLength={300} defaultValue={p.address} />
         <button className="btn-main w-full">Save details</button>
       </form>
-      <p role="status" className="-mt-6 text-done">
+      <p role="status" className="-mt-8 font-semibold text-good empty:hidden">
         {message}
       </p>
 
-      <section className="space-y-3 border-t border-line pt-6">
-        <h2 className="text-xl font-bold">Backup</h2>
-        <p className="text-soft">Clearing your browser deletes your cases. Save a backup file to keep them or move to another phone. It contains your details, so keep it private.</p>
+      <section className="space-y-4">
+        <h2 className="display text-2xl">Keep a backup</h2>
+        <p>Clearing your browser deletes your cases. Save a backup file to keep them or move to another phone. It contains your details, so keep it private.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="btn grow" onClick={() => download(`refundam-backup-${now}.json`, JSON.stringify(data, null, 2), "application/json")}>
             Save backup
           </button>
-          <label className="btn grow cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue">
+          <label className="btn grow cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-action">
             Restore backup
             <input type="file" accept="application/json,.json" className="sr-only" onChange={restore} />
           </label>
         </div>
-        <p role="status">{restored}</p>
+        <p role="status" className="font-semibold empty:hidden">{restored}</p>
       </section>
     </div>
   );

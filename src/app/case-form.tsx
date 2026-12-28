@@ -14,6 +14,7 @@ type Props = { initial?: Case; now: string; onSave: (c: Case) => void; back: str
 
 export function CaseForm({ initial, now, onSave, back }: Props) {
   const [errors, setErrors] = useState<Errors>({});
+  const [told, setTold] = useState(Boolean(initial?.reported));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,44 +35,68 @@ export function CaseForm({ initial, now, onSave, back }: Props) {
       refunded: initial?.refunded ?? "",
     };
     const found = validate(next, now);
+    if (told && !next.reported) found.reported = "Choose the day you told the bank.";
     setErrors(found);
-    const first = Object.keys(found)[0];
-    if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    // Page order, so focus lands on the first problem the user would reach.
+    const first = [...form.querySelectorAll<HTMLElement>("[name]")].find((el) => (el.getAttribute("name") ?? "") in found);
+    if (first) first.focus();
     else onSave(next);
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
-      <h1 className="text-3xl font-bold">{initial ? "Edit case" : "Add a failed payment"}</h1>
-      <Field name="bank" label="Your bank" list="banks" autoComplete="off" maxLength={100} defaultValue={initial?.bank} error={errors.bank} hint="The bank that debited you." />
-      <datalist id="banks">
-        {BANKS.map((b) => (
-          <option key={b} value={b} />
-        ))}
-      </datalist>
-      <Field name="account" label="Account number that was debited" inputMode="numeric" autoComplete="off" maxLength={20} defaultValue={initial?.account} hint="The CBN asks for this. Never type your PIN, password or card number." />
-      <div>
-        <label htmlFor="kind" className="font-semibold">
-          What failed?
-        </label>
-        <select id="kind" name="kind" className="field" defaultValue={initial?.kind ?? "transfer"}>
-          {Object.entries(KINDS).map(([value, k]) => (
-            <option key={value} value={value}>
-              {k.label}
-            </option>
+    <form onSubmit={submit} noValidate className="space-y-10">
+      <h1 className="display text-4xl">{initial ? "Edit this case" : "What payment failed?"}</h1>
+
+      <div className="space-y-6">
+        <div>
+          <label htmlFor="kind" className="font-semibold">
+            Type of payment
+          </label>
+          <select id="kind" name="kind" className="field" defaultValue={initial?.kind ?? "transfer"}>
+            {Object.entries(KINDS).map(([value, k]) => (
+              <option key={value} value={value}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Field name="kobo" label="Amount in naira" inputMode="decimal" autoComplete="off" placeholder="25,000" maxLength={20} defaultValue={initial ? initial.kobo / 100 : undefined} error={errors.kobo} />
+        <Field name="date" label="Day it happened" type="date" max={now} defaultValue={initial?.date} error={errors.date} />
+        <Field name="bank" label="Bank that debited you" list="banks" autoComplete="off" maxLength={100} defaultValue={initial?.bank} error={errors.bank} />
+        <datalist id="banks">
+          {BANKS.map((b) => (
+            <option key={b} value={b} />
           ))}
-        </select>
+        </datalist>
+        <Field name="account" label="Your account number" optional inputMode="numeric" autoComplete="off" maxLength={20} defaultValue={initial?.account} hint="The CBN asks for this in the letter. Never type your PIN, password or card number." />
+        <Field name="reference" label="Transaction reference" optional autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} defaultValue={initial?.reference} hint="It is on your receipt or debit alert." />
+        <Field name="other" label="Who you were paying" optional autoComplete="off" maxLength={200} defaultValue={initial?.other} />
       </div>
-      <Field name="kobo" label="Amount in naira" inputMode="decimal" autoComplete="off" placeholder="25,000" defaultValue={initial ? initial.kobo / 100 : undefined} error={errors.kobo} />
-      <Field name="date" label="Day it happened" type="date" max={now} defaultValue={initial?.date} error={errors.date} />
-      <Field name="reference" label="Transaction reference (optional)" autoComplete="off" maxLength={200} defaultValue={initial?.reference} hint="It is on your receipt or debit alert." />
-      <Field name="other" label="Who you were paying (optional)" autoComplete="off" maxLength={200} defaultValue={initial?.other} />
-      <fieldset className="space-y-5 border-t border-line pt-5">
-        <legend className="pr-3 text-lg font-bold">Your report to the bank</legend>
-        <p className="text-soft">Leave this empty if you have not told your bank yet.</p>
-        <Field name="reported" label="Day you told the bank" type="date" max={now} defaultValue={initial?.reported} error={errors.reported} />
-        <Field name="tracking" label="Bank's tracking number" autoComplete="off" maxLength={200} defaultValue={initial?.tracking} hint="The bank must give you one. Ask for it if they did not." />
+
+      <fieldset className="space-y-6">
+        <legend className="display mb-4 text-2xl">Have you told your bank?</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            [false, "Not yet"],
+            [true, "Yes"],
+          ].map(([value, label]) => (
+            <label
+              key={String(label)}
+              className="btn gap-2 has-checked:border-action has-checked:bg-action has-checked:text-on-action has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-action"
+            >
+              <input type="radio" name="told" className="sr-only" checked={told === value} onChange={() => setTold(value as boolean)} />
+              {label}
+            </label>
+          ))}
+        </div>
+        {told && (
+          <>
+            <Field name="reported" label="Day you told them" type="date" max={now} defaultValue={initial?.reported} error={errors.reported} />
+            <Field name="tracking" label="Tracking number they gave you" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} defaultValue={initial?.tracking} hint="Leave this empty if they did not give you one." />
+          </>
+        )}
       </fieldset>
+
       <div className="flex gap-3">
         <button className="btn-main grow">Save case</button>
         <a href={back} className="btn">

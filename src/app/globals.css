@@ -1,68 +1,171 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3f6fb;
-  --card: #ffffff;
-  --ink: #14203a;
-  --soft: #55617a;
-  --line: #cfd7e6;
-  --blue: #1d4ed8;
-  --on-blue: #ffffff;
-  --due: #b42318;
-  --done: #0f766e;
+  --ground: #eef1f7;
+  --sheet: #ffffff;
+  --ink: #101b3b;
+  --soft: #4d5874;
+  --line: #c6cede;
+  --action: #1f3fbf;
+  --on-action: #ffffff;
+  --alert: #b3261e;
+  --good: #0b6b4f;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0e1524;
-    --card: #172136;
-    --ink: #eaf0fb;
-    --soft: #a5b1c9;
-    --line: #33415c;
-    --blue: #8fb2ff;
-    --on-blue: #0e1524;
-    --due: #ff9d8f;
-    --done: #5fd3c4;
+    --ground: #0b1226;
+    --sheet: #151f3a;
+    --ink: #edf1fb;
+    --soft: #aab5cf;
+    --line: #34415f;
+    --action: #a9bcff;
+    --on-action: #0b1226;
+    --alert: #ffa79d;
+    --good: #6fd9b6;
     color-scheme: dark;
   }
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-card: var(--card);
+  --color-ground: var(--ground);
+  --color-sheet: var(--sheet);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
-  --color-blue: var(--blue);
-  --color-on-blue: var(--on-blue);
-  --color-due: var(--due);
-  --color-done: var(--done);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-alert: var(--alert);
+  --color-good: var(--good);
   --font-sans: var(--font-main), Arial, sans-serif;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--action);
+}
+
 body {
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
   font-family: var(--font-main), Arial, sans-serif;
 }
 
+::selection {
+  background: #ffd43b;
+  color: #101b3b;
+}
+
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
 }
 
 @layer components {
+  /* Headings and money: the narrow, heavy cut keeps long amounts on one line. */
+  .display {
+    font-stretch: 85%;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .link {
+    @apply underline decoration-1 underline-offset-4;
+  }
+
+  .btn,
+  .btn-main {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-center font-semibold select-none;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .btn:active,
+  .btn-main:active {
+    transform: scale(0.97);
+  }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-line bg-card px-4 py-2 text-center font-semibold text-ink;
+    @apply border border-line bg-sheet text-ink;
   }
   .btn-main {
-    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-blue px-5 py-2 text-center font-semibold text-on-blue;
+    @apply bg-action text-on-action;
   }
+
   .field {
-    @apply mt-1 block min-h-12 w-full rounded-lg border border-line bg-card px-3 py-2 text-base text-ink;
+    @apply mt-1.5 block min-h-12 w-full rounded-lg border border-soft bg-sheet px-3 py-2 text-base text-ink;
   }
   .field[aria-invalid="true"] {
-    @apply border-due;
+    @apply border-2 border-alert;
+  }
+
+  /* The state panel. Its colours are the same in light and dark mode, so red always means the same thing. */
+  .state {
+    background: var(--panel);
+    color: var(--on-panel);
+  }
+  .state-report {
+    --panel: #ffd43b;
+    --on-panel: #101b3b;
+  }
+  .state-wait {
+    --panel: #1f3fbf;
+    --on-panel: #ffffff;
+  }
+  .state-escalate {
+    --panel: #b3261e;
+    --on-panel: #ffffff;
+  }
+  .state-refunded {
+    --panel: #0b6b4f;
+    --on-panel: #ffffff;
+  }
+  .state :focus-visible,
+  .state:focus-visible {
+    outline-color: var(--on-panel);
+  }
+  .state .btn-main {
+    background: var(--on-panel);
+    color: var(--panel);
+  }
+  .state .btn {
+    border-color: currentColor;
+    background: transparent;
+    color: inherit;
+  }
+
+  /* Each passed day is crossed off once, in order, when the case opens. */
+  .strike {
+    stroke-dasharray: 1;
+    animation: strike 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i) * 35ms);
+  }
+}
+
+@keyframes strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strike {
+    animation: none;
+  }
+  .btn,
+  .btn-main {
+    transition: none;
   }
 }
