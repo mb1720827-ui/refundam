@@ -55,4 +55,6 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest. No server code, databa
 
 ## Needs Temi
 
-(filled in at the end)
+- Sign in to Vercel. The app is ready to deploy, but no Vercel sign-in was found on this computer.
+- Say yes to a new GitHub repository for the code, since Vercel deploys from it.
+- Try it once on a real phone: the keyboard, the email button and the calendar file cannot be fully checked on a computer.
