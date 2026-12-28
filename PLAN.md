@@ -33,7 +33,7 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest. No server code, databa
 - [x] 4. Home, form, case and details screens
 - [x] 5. Every main feature tested in a real browser, phone size
 - [x] 6. README
-- [ ] 7. Deployed to Vercel and checked live
+- [x] 7. Deployed to Vercel and checked live: https://refundam.vercel.app
 
 ## Rules used, and where they come from
 
@@ -55,6 +55,4 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest. No server code, databa
 
 ## Needs Temi
 
-- Sign in to Vercel. The app is ready to deploy, but no Vercel sign-in was found on this computer.
-- Say yes to a new GitHub repository for the code, since Vercel deploys from it.
 - Try it once on a real phone: the keyboard, the email button and the calendar file cannot be fully checked on a computer.
