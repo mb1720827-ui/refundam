@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3f6fb;
+  --card: #ffffff;
+  --ink: #14203a;
+  --soft: #55617a;
+  --line: #cfd7e6;
+  --blue: #1d4ed8;
+  --on-blue: #ffffff;
+  --due: #b42318;
+  --done: #0f766e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1524;
+    --card: #172136;
+    --ink: #eaf0fb;
+    --soft: #a5b1c9;
+    --line: #33415c;
+    --blue: #8fb2ff;
+    --on-blue: #0e1524;
+    --due: #ff9d8f;
+    --done: #5fd3c4;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-blue: var(--blue);
+  --color-on-blue: var(--on-blue);
+  --color-due: var(--due);
+  --color-done: var(--done);
+  --font-sans: var(--font-main), Arial, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-main), Arial, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-line bg-card px-4 py-2 text-center font-semibold text-ink;
+  }
+  .btn-main {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-blue px-5 py-2 text-center font-semibold text-on-blue;
+  }
+  .field {
+    @apply mt-1 block min-h-12 w-full rounded-lg border border-line bg-card px-3 py-2 text-base text-ink;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-due;
+  }
+}
