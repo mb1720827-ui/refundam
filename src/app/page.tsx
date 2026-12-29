@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { WAIT_DAYS, addDays, naira, statusOf, today, type Case } from "@/lib/case";
-import { save, useStore } from "@/lib/store";
+import { clearDraft, save, useStore } from "@/lib/store";
 import { Calendar } from "./calendar";
 import { CaseForm } from "./case-form";
 import { CaseView, headline } from "./case-view";
@@ -93,12 +93,18 @@ export default function Page() {
 
   const put = (c: Case) => save({ ...data, cases: current ? data.cases.map((x) => (x.id === c.id ? c : x)) : [c, ...data.cases] });
 
+  function saveNew(c: Case) {
+    if (!put(c)) return;
+    clearDraft();
+    go(`case/${c.id}`);
+  }
+
   function screen() {
     if (hash === null) return null;
     if (view === "new")
       return (
         <Narrow>
-          <CaseForm now={now} back="#" onSave={(c) => put(c) && go(`case/${c.id}`)} />
+          <CaseForm now={now} back="#" onSave={saveNew} />
         </Narrow>
       );
     if (view === "details")
@@ -139,11 +145,11 @@ export default function Page() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6">
-      <header className="flex items-center justify-between gap-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 py-3">
         <a href="#" className="display flex min-h-11 items-center text-2xl">
           RefundAm
         </a>
-        <nav className="flex gap-5 whitespace-nowrap">
+        <nav className="flex flex-wrap gap-x-5 whitespace-nowrap">
           {view && data.cases.length > 0 && (
             <a href="#" className="link flex min-h-11 items-center">
               Cases

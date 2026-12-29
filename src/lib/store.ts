@@ -114,4 +114,28 @@ function subscribe(listener: () => void) {
   };
 }
 
+const DRAFT = "refundam:draft";
+
+/** The half-filled new case. It lasts until the tab closes, so a reload or a trip to the bank app does not lose it. */
+export function loadDraft(): Record<string, string> {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(DRAFT) ?? "{}");
+    return Object.fromEntries(Object.entries(raw ?? {}).map(([k, v]) => [k, text(v)]));
+  } catch {
+    return {};
+  }
+}
+
+export function saveDraft(fields: Record<string, string>) {
+  try {
+    sessionStorage.setItem(DRAFT, JSON.stringify(fields));
+  } catch {}
+}
+
+export function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT);
+  } catch {}
+}
+
 export const useStore = () => useSyncExternalStore(subscribe, read, () => SERVER);
